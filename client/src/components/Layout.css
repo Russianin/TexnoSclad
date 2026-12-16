@@ -1,0 +1,40 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  background-color: #0b3d2e;
+  color: white;
+  padding: 20px;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-weight: bold;
+  margin-bottom: 30px;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.nav-link {
+  display: block;
+  color: #cfe8dd;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.nav-link.active {
+  background-color: #1f6f50;
+  color: white;
+}
+
+.content {
+  flex: 1;
+  padding: 30px;
+  background-color: #f5f7f6;
+  overflow-x: auto;
+}
