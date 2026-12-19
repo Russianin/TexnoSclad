@@ -52,6 +52,7 @@ app.get('/api/equipment', async (req, res) => {
         const query = `
             select 
                 e.id, e.inv_num, e.name, e.manufactured, e.model, e.status, e.created_at, 
+                e.categories_id, e.employees_id, e.locations_id,
                 c.name AS category_name,
                 emp.full_name AS employee_name, 
                 loc.name AS location_name
@@ -76,6 +77,7 @@ app.get('/api/equipment/:id', async (req, res) => {
         const query = `
             select 
                 e.id, e.inv_num, e.name, e.manufactured, e.model, e.status, e.created_at, 
+                e.categories_id, e.employees_id, e.locations_id,
                 c.name AS category_name,
                 emp.full_name AS employee_name, 
                 loc.name AS location_name

@@ -1,44 +1,55 @@
 import { useEffect, useState } from 'react';
-import { fetchEquipment } from '../api';
+import { useNavigate } from 'react-router-dom';
+import { fetchEquipment, deleteEquipment } from '../api';
 import type { Equipment } from '../api';
 
 export default function EquipmentList() {
+  const navigate = useNavigate();
   const [items, setItems] = useState<Equipment[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [status, setStatus] = useState('');
 
-  useEffect(() => {
+  const load = () => {
     setLoading(true);
     fetchEquipment(search, categoryId, status)
-      .then(data => {
-        setItems(data);
-        setLoading(false);
-      })
+      .then(data => { setItems(data); setLoading(false); })
       .catch(() => setLoading(false));
-  }, [search, categoryId, status]);
+  };
+
+  useEffect(() => { load(); }, [search, categoryId, status]);
+
+  const handleDelete = async (id: number) => {
+    if (!window.confirm('Удалить оборудование?')) return;
+    await deleteEquipment(id);
+    load();
+  };
 
   return (
     <div>
-      <h1>Оборудование</h1>
-      
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h1>Оборудование</h1>
+        <button onClick={() => navigate('/equipment/new')} style={{ padding: '10px 16px' }}>
+          + Добавить оборудование
+        </button>
+      </div>
+
+      <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
         <input
-          type="text"
           placeholder="Поиск по названию или номеру товара"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ padding: '8px', flex: 1, minWidth: '200px' }}
+          onChange={e => setSearch(e.target.value)}
+          style={{ padding: 8, flex: 1, minWidth: 200 }}
         />
-        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} style={{ padding: '8px' }}>
+        <select value={categoryId} onChange={e => setCategoryId(e.target.value)} style={{ padding: 8 }}>
           <option value="">Все категории</option>
           <option value="1">Мониторы</option>
           <option value="2">Ноутбуки</option>
           <option value="3">Периферия</option>
           <option value="4">ПК</option>
         </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: '8px' }}>
+        <select value={status} onChange={e => setStatus(e.target.value)} style={{ padding: 8 }}>
           <option value="">Все статусы</option>
           <option value="В эксплуатации">В эксплуатации</option>
           <option value="На ремонте">На ремонте</option>
@@ -46,10 +57,8 @@ export default function EquipmentList() {
         </select>
       </div>
 
-      {loading ? (
-        <div>Загрузка...</div>
-      ) : (
-        <table>
+      {loading ? <div>Загрузка...</div> : (
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
               <th>Инв. №</th>
@@ -72,7 +81,11 @@ export default function EquipmentList() {
                 <td>{item.status}</td>
                 <td>{item.employee_name || '—'}</td>
                 <td>{item.location_name}</td>
-                <td>👁️ ✏️ 🗑️</td>
+                <td>
+                  <span style={{ cursor: 'pointer', marginRight: 8 }} onClick={() => navigate(`/equipment/${item.id}`)}>👁️</span>
+                  <span style={{ cursor: 'pointer', marginRight: 8 }} onClick={() => navigate(`/equipment/${item.id}/edit`)}>✏️</span>
+                  <span style={{ cursor: 'pointer' }} onClick={() => handleDelete(item.id)}>🗑️</span>
+                </td>
               </tr>
             ))}
           </tbody>
