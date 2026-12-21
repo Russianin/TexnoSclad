@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchCategories, fetchEquipment, Category, Equipment } from '../api';
+import { fetchCategories, fetchEquipment } from '../api';
+import type { Category, Equipment } from '../api';
 
 export default function Categories() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -14,19 +15,22 @@ export default function Categories() {
     });
   }, []);
 
-  const countByCategory = (categoryId: number) =>
-    equipment.filter(e => e.categories_id === categoryId).length;
+  const countByCategory = (id: number) => equipment.filter(e => e.categories_id === id).length;
 
-  if (loading) return <div>Загрузка...</div>;
+  if (loading) return <div className="loader"><div className="spinner" /> Загрузка...</div>;
 
   return (
     <div>
-      <h1>Категории</h1>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
+      <div className="header">
+        <h1 className="pageTitle">Категории</h1>
+        <p className="subtitle">Всего: {categories.length}</p>
+      </div>
+      <div className="cardGrid">
         {categories.map(cat => (
-          <div key={cat.id} style={{ background: 'white', padding: 20, borderRadius: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-            <h3>{cat.name}</h3>
-            <p style={{ color: '#6b7c74' }}>Кол-во единиц: {countByCategory(cat.id)}</p>
+          <div key={cat.id} className="card">
+            <span className="icon">📦</span>
+            <span className="cardName">{cat.name}</span>
+            <span className="cardCount">кол-во единиц: {countByCategory(cat.id)}</span>
           </div>
         ))}
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchEmployees, fetchEquipment, Employee, Equipment } from '../api';
+import { fetchEmployees, fetchEquipment } from '../api';
+import type { Employee, Equipment } from '../api';
 
 export default function Employees() {
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -14,20 +15,23 @@ export default function Employees() {
     });
   }, []);
 
-  const countByEmployee = (employeeId: number) =>
-    equipment.filter(e => e.employees_id === employeeId).length;
+  const countByEmployee = (id: number) => equipment.filter(e => e.employees_id === id).length;
 
-  if (loading) return <div>Загрузка...</div>;
+  if (loading) return <div className="loader"><div className="spinner" /> Загрузка...</div>;
 
   return (
     <div>
-      <h1>Сотрудники</h1>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
+      <div className="header">
+        <h1 className="pageTitle">Сотрудники</h1>
+        <p className="subtitle">Всего: {employees.length}</p>
+      </div>
+      <div className="cardGrid">
         {employees.map(emp => (
-          <div key={emp.id} style={{ background: 'white', padding: 20, borderRadius: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-            <h3>{emp.full_name}</h3>
-            <p style={{ color: '#6b7c74' }}>{emp.department}</p>
-            <p style={{ color: '#6b7c74' }}>Закреплено: {countByEmployee(emp.id)} ед.</p>
+          <div key={emp.id} className="card">
+            <span className="icon">👥</span>
+            <span className="cardName">{emp.full_name}</span>
+            <span className="cardDept">{emp.department}</span>
+            <span className="cardCount">Закреплено: {countByEmployee(emp.id)} ед.</span>
           </div>
         ))}
       </div>

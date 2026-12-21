@@ -1,0 +1,92 @@
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+}
+
+.subtitle {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.7fr) minmax(170px, 1fr) minmax(170px, 1fr) auto;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.row {
+  cursor: pointer;
+  animation: rowIn 0.35s ease both;
+}
+
+@keyframes rowIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.inventory {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--primary-dark);
+  background: var(--primary-tint);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.vendor {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.actionsCol {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.actionsCol a,
+.actionsCol button {
+  margin-left: 6px;
+}
+
+.listFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.range {
+  color: var(--muted);
+  font-size: 13px;
+}

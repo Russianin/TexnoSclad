@@ -6,6 +6,13 @@ import EquipmentForm from './pages/EquipmentForm';
 import Categories from './pages/Categories';
 import Employees from './pages/Employees';
 
+import './index.css';
+import './pages/categories.css';
+import './pages/employees.css';
+import './pages/equipmentDetail.css';
+import './pages/equipmentForm.css';
+import './pages/equipmentList.css';
+
 function App() {
   return (
     <Layout>

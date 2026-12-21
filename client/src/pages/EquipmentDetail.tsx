@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { fetchEquipmentById, deleteEquipment, Equipment } from '../api';
+import { fetchEquipmentById, deleteEquipment } from '../api';
+import type { Equipment } from '../api';
 
 export default function EquipmentDetail() {
   const { id } = useParams();
@@ -10,10 +11,7 @@ export default function EquipmentDetail() {
 
   useEffect(() => {
     if (id) {
-      fetchEquipmentById(id).then(data => {
-        setItem(data);
-        setLoading(false);
-      });
+      fetchEquipmentById(id).then(data => { setItem(data); setLoading(false); });
     }
   }, [id]);
 
@@ -24,29 +22,54 @@ export default function EquipmentDetail() {
     navigate('/equipment');
   };
 
-  if (loading) return <div>Загрузка...</div>;
-  if (!item) return <div>Не найдено</div>;
+  if (loading) return <div className="loader"><div className="spinner" /> Загрузка...</div>;
+  if (!item) return <p className="notFoundText">Не найдено</p>;
 
   return (
-    <div style={{ maxWidth: 800 }}>
-      <h1>{item.name}</h1>
-      <p><b>Инв. №:</b> {item.inv_num}</p>
-      <p><b>Категория:</b> {item.category_name}</p>
-      <p><b>Производитель:</b> {item.manufactured}</p>
-      <p><b>Модель:</b> {item.model}</p>
-      <p><b>Статус:</b> {item.status}</p>
-      <p><b>Ответственный:</b> {item.employee_name || '—'}</p>
-      <p><b>Местоположение:</b> {item.location_name}</p>
-      <div style={{ marginTop: 16 }}>
-        <button onClick={() => navigate(`/equipment/${item.id}/edit`)} style={{ marginRight: 8 }}>
-          Редактировать
-        </button>
-        <button onClick={handleDelete} style={{ color: 'red', marginRight: 8 }}>
-          Удалить
-        </button>
-        <button onClick={() => navigate('/equipment')}>
-          ← Назад к списку
-        </button>
+    <div className="grid">
+      <div className="panel">
+        <div className="header">
+          <div className="headerMain">
+            <img src="/icons/equipment.png" alt="" className="heroIcon" />
+            <div>
+              <h1 className="title">{item.name}</h1>
+              <div className="inventoryRow">
+                <span className="inventory">Инв. № <span>{item.inv_num}</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <h2 className="sectionTitle">Характеристики</h2>
+        <table className="spec">
+          <tbody>
+            <tr><th>Категория</th><td>{item.category_name}</td></tr>
+            <tr><th>Производитель</th><td>{item.manufactured}</td></tr>
+            <tr><th>Модель</th><td>{item.model}</td></tr>
+            <tr><th>Местоположение</th><td>{item.location_name}</td></tr>
+            <tr><th>Статус</th><td>{item.status}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div className="panel">
+          <h2 className="sectionTitle">Ответственный сотрудник</h2>
+          {item.employee_name ? (
+            <div className="employeeCard">
+              <span className="employeeAvatar">{item.employee_name[0]}</span>
+              <div className="employeeInfo">
+                <span className="employeeName">{item.employee_name}</span>
+              </div>
+            </div>
+          ) : (
+            <p className="employeeEmpty">Не назначен</p>
+          )}
+        </div>
+        <div className="actions">
+          <button className="btn btn-primary" onClick={() => navigate(`/equipment/${item.id}/edit`)}>Редактировать</button>
+          <button className="btn btn-outline-danger" onClick={handleDelete}>Удалить</button>
+          <button className="btn btn-secondary" onClick={() => navigate('/equipment')}>← Назад к списку</button>
+        </div>
       </div>
     </div>
   );

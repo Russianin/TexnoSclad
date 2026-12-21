@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   fetchEquipmentById, createEquipment, updateEquipment,
   fetchCategories, fetchEmployees, fetchLocations,
-  Category, Employee, Location
 } from '../api';
+import type { Category, Employee, Location } from '../api';
 
 export default function EquipmentForm() {
   const { id } = useParams();
@@ -26,108 +27,116 @@ export default function EquipmentForm() {
   const [locations, setLocations] = useState<Location[]>([]);
 
   useEffect(() => {
-    fetchCategories().then(setCategories);
-    fetchEmployees().then(setEmployees);
-    fetchLocations().then(setLocations);
+    fetchCategories().then(setCategories).catch(() => {});
+    fetchEmployees().then(setEmployees).catch(() => {});
+    fetchLocations().then(setLocations).catch(() => {});
 
     if (id) {
       fetchEquipmentById(id).then(eq => {
         setName(eq.name);
         setInvNum(eq.inv_num);
         setCategoriesId(eq.categories_id ? String(eq.categories_id) : '');
-        setStatus(eq.status);
+        setStatus(eq.status || 'В эксплуатации');
         setManufactured(eq.manufactured || '');
         setModel(eq.model || '');
         setEmployeesId(eq.employees_id ? String(eq.employees_id) : '');
         setLocationsId(eq.locations_id ? String(eq.locations_id) : '');
-      });
+      }).catch(() => setError('Оборудование не найдено'));
     }
   }, [id]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!name.trim() || !invNum.trim()) {
+      setError('Поля "Название" и "Инвентарный номер" обязательны');
+      return;
+    }
     const payload = {
-      name,
-      inv_num: invNum,
+      name: name.trim(),
+      inv_num: invNum.trim(),
       categories_id: categoriesId ? Number(categoriesId) : null,
       status,
-      manufactured: manufactured || null,
-      model: model || null,
+      manufactured: manufactured.trim() || null,
+      model: model.trim() || null,
       employees_id: employeesId ? Number(employeesId) : null,
       locations_id: locationsId ? Number(locationsId) : null,
     };
     try {
-      if (isEdit && id) {
-        await updateEquipment(id, payload);
-      } else {
-        await createEquipment(payload);
-      }
+      if (isEdit && id) await updateEquipment(id, payload);
+      else await createEquipment(payload);
       navigate('/equipment');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Ошибка при сохранении');
     }
   };
 
   return (
-    <div style={{ maxWidth: 700, margin: '0 auto' }}>
-      <h1>{isEdit ? 'Редактирование оборудования' : 'Добавление оборудования'}</h1>
-      {error && <div style={{ color: 'red', marginBottom: 10 }}>{error}</div>}
-      <form onSubmit={handleSubmit}>
+    <div className="section">
+      <div className="header">
         <div>
-          <label>Название *</label>
-          <input value={name} onChange={e => setName(e.target.value)} required style={{ width: '100%', padding: 8 }} />
+          <h1 className="title">{isEdit ? 'Редактирование оборудования' : 'Добавление оборудования'}</h1>
+          <p className="subtitle">Поля, отмеченные *, обязательны для заполнения.</p>
         </div>
-        <div>
-          <label>Инвентарный номер *</label>
-          <input value={invNum} onChange={e => setInvNum(e.target.value)} required style={{ width: '100%', padding: 8 }} />
-        </div>
-        <div>
-          <label>Категория</label>
-          <select value={categoriesId} onChange={e => setCategoriesId(e.target.value)} style={{ width: '100%', padding: 8 }}>
-            <option value="">Не выбрана</option>
-            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </div>
-        <div>
-          <label>Статус</label>
-          <select value={status} onChange={e => setStatus(e.target.value)} style={{ width: '100%', padding: 8 }}>
-            <option value="В эксплуатации">В эксплуатации</option>
-            <option value="На ремонте">На ремонте</option>
-            <option value="Списано">Списано</option>
-          </select>
-        </div>
-        <div>
-          <label>Производитель</label>
-          <input value={manufactured} onChange={e => setManufactured(e.target.value)} style={{ width: '100%', padding: 8 }} />
-        </div>
-        <div>
-          <label>Модель</label>
-          <input value={model} onChange={e => setModel(e.target.value)} style={{ width: '100%', padding: 8 }} />
-        </div>
-        <div>
-          <label>Ответственный сотрудник</label>
-          <select value={employeesId} onChange={e => setEmployeesId(e.target.value)} style={{ width: '100%', padding: 8 }}>
-            <option value="">Не выбран</option>
-            {employees.map(emp => <option key={emp.id} value={emp.id}>{emp.full_name}</option>)}
-          </select>
-        </div>
-        <div>
-          <label>Местоположение</label>
-          <select value={locationsId} onChange={e => setLocationsId(e.target.value)} style={{ width: '100%', padding: 8 }}>
-            <option value="">Не выбрано</option>
-            {locations.map(loc => <option key={loc.id} value={loc.id}>{loc.name}</option>)}
-          </select>
-        </div>
-        <div style={{ marginTop: 16 }}>
-          <button type="submit" style={{ padding: '8px 16px', marginRight: 8 }}>
-            Сохранить
-          </button>
-          <button type="button" onClick={() => navigate('/equipment')} style={{ padding: '8px 16px' }}>
-            Отмена
-          </button>
-        </div>
-      </form>
+        <button className="btn btn-secondary" type="button" onClick={() => navigate('/equipment')}>К списку</button>
+      </div>
+
+      <div className="panel">
+        {error && <div className="error-banner">{error}</div>}
+        <form onSubmit={handleSubmit}>
+          <div className="fields">
+            <div className="field">
+              <label className="label">Название <span className="required-mark">*</span></label>
+              <input className="input" value={name} onChange={e => setName(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label className="label">Инвентарный номер <span className="required-mark">*</span></label>
+              <input className="input" value={invNum} onChange={e => setInvNum(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label className="label">Категория</label>
+              <select className="select" value={categoriesId} onChange={e => setCategoriesId(e.target.value)}>
+                <option value="">Не выбрана</option>
+                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label className="label">Статус</label>
+              <select className="select" value={status} onChange={e => setStatus(e.target.value)}>
+                <option value="В эксплуатации">В эксплуатации</option>
+                <option value="На ремонте">На ремонте</option>
+                <option value="Списано">Списано</option>
+              </select>
+            </div>
+            <div className="field">
+              <label className="label">Производитель</label>
+              <input className="input" value={manufactured} onChange={e => setManufactured(e.target.value)} />
+            </div>
+            <div className="field">
+              <label className="label">Модель</label>
+              <input className="input" value={model} onChange={e => setModel(e.target.value)} />
+            </div>
+            <div className="field">
+              <label className="label">Ответственный сотрудник</label>
+              <select className="select" value={employeesId} onChange={e => setEmployeesId(e.target.value)}>
+                <option value="">Не выбран</option>
+                {employees.map(emp => <option key={emp.id} value={emp.id}>{emp.full_name}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label className="label">Местоположение</label>
+              <select className="select" value={locationsId} onChange={e => setLocationsId(e.target.value)}>
+                <option value="">Не выбрано</option>
+                {locations.map(loc => <option key={loc.id} value={loc.id}>{loc.name}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="actions">
+            <button className="btn btn-primary" type="submit">Сохранить</button>
+            <button className="btn btn-secondary" type="button" onClick={() => navigate('/equipment')}>Отмена</button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
