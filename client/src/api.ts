@@ -54,33 +54,47 @@ export async function fetchLocations(): Promise<Location[]> {
 }
 
 export async function createEquipment(data: Partial<Equipment>): Promise<Equipment> {
+  const token = localStorage.getItem('token');
   const res = await fetch(`${API_URL}/equipment`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(data),
   });
   if (!res.ok) {
-    const err = await res.json();
+    const err = await res.json().catch(() => ({}));
     throw new Error(err.error || 'Ошибка создания');
   }
   return res.json();
 }
 
 export async function updateEquipment(id: string, data: Partial<Equipment>): Promise<Equipment> {
+  const token = localStorage.getItem('token');
   const res = await fetch(`${API_URL}/equipment/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(data),
   });
   if (!res.ok) {
-    const err = await res.json();
+    const err = await res.json().catch(() => ({}));
     throw new Error(err.error || 'Ошибка обновления');
   }
   return res.json();
 }
 
 export async function deleteEquipment(id: number): Promise<void> {
-  const res = await fetch(`${API_URL}/equipment/${id}`, { method: 'DELETE' });
+  const token = localStorage.getItem('token');
+  const res = await fetch(`${API_URL}/equipment/${id}`, {
+    method: 'DELETE',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
   if (!res.ok) throw new Error('Ошибка удаления');
 }
 

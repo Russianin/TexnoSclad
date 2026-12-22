@@ -10,6 +10,11 @@ export default function EquipmentList() {
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
+
+  const role = localStorage.getItem('role');
+  const isAdmin = role === 'admin';
 
   const load = () => {
     setLoading(true);
@@ -19,12 +24,17 @@ export default function EquipmentList() {
   };
 
   useEffect(() => { load(); }, [search, categoryId, status]);
+  useEffect(() => { setPage(1); }, [search, categoryId, status]);
 
   const handleDelete = async (id: number) => {
     if (!window.confirm('Удалить оборудование?')) return;
     await deleteEquipment(id);
     load();
   };
+
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const start = (page - 1) * PAGE_SIZE;
+  const pageItems = items.slice(start, start + PAGE_SIZE);
 
   return (
     <div>
@@ -33,9 +43,11 @@ export default function EquipmentList() {
           <h1 className="title">Оборудование</h1>
           <p className="subtitle">Всего: {items.length}</p>
         </div>
-        <button className="btn btn-primary" onClick={() => navigate('/equipment/new')}>
-          + Добавить оборудование
-        </button>
+        {isAdmin && (
+          <button className="btn btn-primary" onClick={() => navigate('/equipment/new')}>
+            + Добавить оборудование
+          </button>
+        )}
       </div>
 
       <div className="filters">
@@ -77,11 +89,11 @@ export default function EquipmentList() {
                   <th>Статус</th>
                   <th>Ответственный</th>
                   <th>Местоположение</th>
-                  <th style={{ textAlign: 'right' }}>Действия</th>
+                  {isAdmin && <th style={{ textAlign: 'right' }}>Действия</th>}
                 </tr>
               </thead>
               <tbody>
-                {items.map(item => (
+                {pageItems.map(item => (
                   <tr key={item.id} className="row" onClick={() => navigate(`/equipment/${item.id}`)}>
                     <td><span className="inventory">{item.inv_num}</span></td>
                     <td className="name">{item.name}</td>
@@ -90,21 +102,54 @@ export default function EquipmentList() {
                     <td>{item.status}</td>
                     <td>{item.employee_name || '—'}</td>
                     <td>{item.location_name}</td>
-                    <td className="actionsCol" onClick={e => e.stopPropagation()}>
-                      <button className="iconBtn" onClick={() => navigate(`/equipment/${item.id}`)}>
-                        <img src="/icons/eye.png" alt="Просмотр" className="action-icon" />
-                      </button>
-                      <button className="iconBtn" onClick={() => navigate(`/equipment/${item.id}/edit`)}>
-                        <img src="/icons/edit.png" alt="Редактировать" className="action-icon" />
-                      </button>
-                      <button className="iconBtn iconBtnDanger" onClick={() => handleDelete(item.id)}>
-                        <img src="/icons/delete.png" alt="Удалить" className="action-icon" />
-                      </button>
-                    </td>
+                    {isAdmin && (
+                      <td className="actionsCol" onClick={e => e.stopPropagation()}>
+                        <button className="iconBtn" onClick={() => navigate(`/equipment/${item.id}`)}>
+                          <img src="/icons/eye.png" alt="Просмотр" className="action-icon" />
+                        </button>
+                        <button className="iconBtn" onClick={() => navigate(`/equipment/${item.id}/edit`)}>
+                          <img src="/icons/edit.png" alt="Редактировать" className="action-icon" />
+                        </button>
+                        <button className="iconBtn iconBtnDanger" onClick={() => handleDelete(item.id)}>
+                          <img src="/icons/delete.png" alt="Удалить" className="action-icon" />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="listFooter">
+            <div className="pagination">
+              <button
+                className="btn btn-secondary btn-sm"
+                disabled={page === 1}
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+              >
+                ←
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
+                <button
+                  key={n}
+                  className={`btn btn-sm ${n === page ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setPage(n)}
+                >
+                  {n}
+                </button>
+              ))}
+              <button
+                className="btn btn-secondary btn-sm"
+                disabled={page === totalPages}
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              >
+                →
+              </button>
+            </div>
+            <div className="range">
+              Показано {start + 1}–{Math.min(start + PAGE_SIZE, items.length)} из {items.length}
+            </div>
           </div>
         </div>
       )}

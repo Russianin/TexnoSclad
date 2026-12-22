@@ -5,6 +5,8 @@ import EquipmentDetail from './pages/EquipmentDetail';
 import EquipmentForm from './pages/EquipmentForm';
 import Categories from './pages/Categories';
 import Employees from './pages/Employees';
+import Login from './pages/Login';
+
 
 import './index.css';
 import './pages/categories.css';
@@ -17,6 +19,7 @@ function App() {
   return (
     <Layout>
       <Routes>
+        <Route path="/login" element={<Login />} />
         <Route path="/" element={<Navigate to="/equipment" replace />} />
         <Route path="/equipment" element={<EquipmentList />} />
         <Route path="/equipment/new" element={<EquipmentForm />} />

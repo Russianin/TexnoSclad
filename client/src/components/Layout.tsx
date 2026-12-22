@@ -6,12 +6,12 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="layout">
       <aside className="sidebar">
         <div className="logo">
-         <img src="/icons/logo.png" alt="Логотип" className="logo-icon" />
+          <img src="/icons/logo.png" alt="Логотип" className="logo-icon" />
           <span className="logo-text">УЧЕТ<br />ОБОРУДОВАНИЯ</span>
         </div>
         <nav>
           <NavLink to="/equipment" className="nav-link">
-           <img src="/icons/equipment.png" alt="" className="nav-icon" />
+            <img src="/icons/equipment.png" alt="" className="nav-icon" />
             Оборудование
           </NavLink>
           <NavLink to="/categories" className="nav-link">
@@ -23,6 +23,16 @@ export default function Layout({ children }: { children: ReactNode }) {
             Сотрудники
           </NavLink>
         </nav>
+        <button
+          className="logout-btn"
+          onClick={() => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            window.location.href = '/login';
+          }}
+        >
+          Выйти
+        </button>
       </aside>
       <main className="content">{children}</main>
     </div>

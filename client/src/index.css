@@ -595,3 +595,28 @@ body {
   object-fit: contain;
   display: block;
 }
+
+.logout-btn {
+  margin-top: 24px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #d7f0e4;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.pagination {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
