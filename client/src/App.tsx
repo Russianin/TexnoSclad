@@ -9,11 +9,11 @@ import Login from './pages/Login';
 
 
 import './index.css';
-import './pages/categories.css';
-import './pages/employees.css';
-import './pages/equipmentDetail.css';
-import './pages/equipmentForm.css';
-import './pages/equipmentList.css';
+import './pages/Categories.css';
+import './pages/Employees.css';
+import './pages/EquipmentDetail.css';
+import './pages/EquipmentForm.css';
+import './pages/EquipmentList.css';
 
 function App() {
   return (
