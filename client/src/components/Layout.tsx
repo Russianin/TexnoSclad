@@ -1,7 +1,10 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 
 export default function Layout({ children }: { children: ReactNode }) {
+  useLocation();
+  const navigate = useNavigate();
+  const authed = !!localStorage.getItem('token');
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -23,16 +26,22 @@ export default function Layout({ children }: { children: ReactNode }) {
             Сотрудники
           </NavLink>
         </nav>
-        <button
-          className="logout-btn"
-          onClick={() => {
-            localStorage.removeItem('token');
-            localStorage.removeItem('role');
-            window.location.href = '/login';
-          }}
-        >
-          Выйти
-        </button>
+        {authed ? (
+          <button
+            className="logout-btn"
+            onClick={() => {
+              localStorage.removeItem('token');
+              localStorage.removeItem('role');
+              window.location.href = '/login';
+            }}
+          >
+            Выйти
+          </button>
+        ) : (
+          <button className="logout-btn" onClick={() => navigate('/login')}>
+            Войти
+          </button>
+        )}
       </aside>
       <main className="content">{children}</main>
     </div>
