@@ -52,5 +52,8 @@ module.exports = {
     historyApiFallback: true,
     hot: true,
     open: true,
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
   },
 };

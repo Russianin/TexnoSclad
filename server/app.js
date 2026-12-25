@@ -1,3 +1,5 @@
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -279,6 +281,15 @@ app.get('/api/locations', async (req, res) => {
         res.status(500).json({ error: 'Ошибка сервера' });
     }
 });
+
+const distDir = path.join(__dirname, '..', 'client', 'dist');
+if (fs.existsSync(distDir)) {
+    app.use(express.static(distDir));
+    app.use((req, res, next) => {
+        if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+        res.sendFile(path.join(distDir, 'index.html'));
+    });
+}
 
 app.use((req, res) => {
     res.status(404).json({ error: 'Маршрут не найден' });
